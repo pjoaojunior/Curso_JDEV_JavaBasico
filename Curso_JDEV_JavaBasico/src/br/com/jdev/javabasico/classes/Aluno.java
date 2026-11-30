@@ -1,5 +1,7 @@
 package br.com.jdev.javabasico.classes;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import javax.swing.JOptionPane;
@@ -16,10 +18,24 @@ public class Aluno {
 	private String serieMatriculado;
 	private String genero;
 	private int idade;
-	private double nota1, nota2;
-	private double media;
 	private boolean acessoPermitido = false;
 	private String senha = "admin";
+
+	Disciplina disciplina = new Disciplina();
+
+	/*
+	 * Criação do atributo disciplina do tipo ArrayList dentro da Classe aluno,
+	 * criando uma Relação 1:N
+	 */
+	private List<Disciplina> disciplinas = new ArrayList<Disciplina>();
+
+	public List<Disciplina> getDisciplinas() {
+		return disciplinas;
+	}
+
+	public void setDisciplinas(List<Disciplina> disciplinas) {
+		this.disciplinas = disciplinas;
+	}
 
 	public Aluno() {
 		super();
@@ -113,30 +129,6 @@ public class Aluno {
 		this.idade = idade;
 	}
 
-	public double getNota1() {
-		return nota1;
-	}
-
-	public void setNota1(double nota1) {
-		this.nota1 = nota1;
-	}
-
-	public double getNota2() {
-		return nota2;
-	}
-
-	public void setNota2(double nota2) {
-		this.nota2 = nota2;
-	}
-
-	public double getMedia() {
-		return media;
-	}
-
-	public void setMedia(double media) {
-		this.media = media;
-	}
-
 	public boolean isAcessoPermitido() {
 		return acessoPermitido;
 	}
@@ -171,40 +163,61 @@ public class Aluno {
 	}
 
 	public double calcMedia() {
-		this.setMedia((nota1 + nota2) / 2);
-		return media;
+		double somaNotas = 0.0;
+
+		if (disciplinas.isEmpty()) {
+			return 0.0;
+		}
+		for (Disciplina disciplina : disciplinas) {
+			somaNotas += disciplina.getNota();
+		}
+		return somaNotas / disciplinas.size();
 	}
 
 	public void aprovado() {
-		if (this.getMedia() >= 50) {
-			if (this.getMedia() >= 70) {
-				JOptionPane.showMessageDialog(null, "Média do aluno: " + this.getMedia() + ": Aprovado");
+		if (calcMedia() >= 50) {
+			if (calcMedia() >= 70) {
+				JOptionPane.showMessageDialog(null, "Média do aluno: " + calcMedia() + ": Aprovado");
 			} else {
-				JOptionPane.showMessageDialog(null, "Média do aluno: " + this.getMedia() + ": Recuperação");
+				JOptionPane.showMessageDialog(null, "Média do aluno: " + calcMedia() + ": Recuperação");
 			}
 		} else {
-			JOptionPane.showMessageDialog(null, "Média do aluno: " + this.getMedia() + ": Reprovado");
+			JOptionPane.showMessageDialog(null, "Média do aluno: " + calcMedia() + ": Reprovado");
 		}
 	}
 
-	public boolean aprovado2() {
-		if (this.getMedia() >= 70) {
-			return true;
+	public String aprovado2() {
+		double media = this.calcMedia();
+		String status;
+		if (media >= 50) {
+			if (media >= 70) {
+				return  "Aluno Aprovado";
+			
+			} else {
+				return "Aluno Aprovado";
+			}
 		} else {
-			return false;
+			return "Aluno Reprovado";
 		}
 	}
-
 
 	@Override
 	public String toString() {
-		return "Dados do Aluno:\n nome: " + nome + ";\n dtNascimento: " + dtNascimento + ";\n registroGeral: " + registroGeral
-				+ ";\n numeroCpf: " + numeroCpf + ";\n nomeMae: " + nomeMae + ";\n nomePai: " + nomePai + ";\n dtMatricula: "
-				+ dtMatricula + ";\n serieMatriculado: " + serieMatriculado + ";\n genero: " + genero + ";\n nota1: " + nota1
-				+ ";\n nota2: " + nota2 + ";\n media: " + media + "\n Status Aluno: "  + (aprovado2()?"Aprovado":"Reprovado");
-	}
 
-	
-	
+		StringBuilder sb = new StringBuilder();
+
+		sb.append("Aluno: ").append(this.nome);
+		sb.append("\nCPF: ").append(this.numeroCpf);
+		sb.append("\n\nDisciplinas:\n");
+
+		for (Disciplina disciplina : this.disciplinas) {
+
+			sb.append("  - ").append(disciplina.getDisciplina()).append(" | Nota: ").append(disciplina.getNota())
+					.append("\n");
+		}
+		sb.append("\nMédia geral: ").append(calcMedia());
+
+		return sb.toString();
+	}
 
 }
